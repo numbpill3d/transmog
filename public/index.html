@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Transmog — Web archive explorer</title>
+  <link rel="stylesheet" href="style.css" />
+  <header>
+    <nav>
+      <a href="./" class="logo"
+        ><svg width="36" height="32" viewBox="0 0 36 32">
+          <path
+            fill="#7951ec"
+            stroke="currentColor"
+            stroke-width="2"
+            d="M2 16 16 3v8L28 3v26l-12-8v8Z"
+          /></svg
+        >transmog</a
+      >
+      <button id="help">How it works <b>?</b></button>
+    </nav>
+  </header>
+  <main>
+    <section id="hero">
+      <canvas aria-hidden="true"></canvas>
+      <div class="wrap">
+        <h1>Travel back<br />through the <em>web.</em></h1>
+        <p>
+          Enter a domain to explore its design, technology, and branding through
+          time.
+        </p>
+        <form>
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+          >
+            <circle cx="10" cy="10" r="7" />
+            <path d="m15 15 7 7" /></svg
+          ><input
+            required
+            aria-label="Domain"
+            placeholder="Enter a domain"
+            autocomplete="off"
+          /><button>Explore <span>→</span></button>
+        </form>
+      </div>
+    </section>
+    <section class="wrap" id="results" aria-live="polite"></section>
+    <section class="wrap" id="featured">
+      <h2><i>✦</i> Featured timelines</h2>
+      <div class="cards"></div>
+    </section>
+  </main>
+  <footer class="wrap">
+    Archive data and screenshots from
+    <a href="https://arquivo.pt">Arquivo.pt →</a>
+  </footer>
+  <dialog>
+    <button id="close" aria-label="Close">×</button>
+    <h2>How it works</h2>
+    <p>
+      Search a domain to sample its homepage from Arquivo.pt. Select a year to
+      compare it with the preceding capture. Featured timelines use saved
+      samples. Search again for live results.
+    </p>
+    <p>
+      We check up to 100 records per three-year period. Captures can be sparse,
+      incomplete or missing images. Technology clues, titles and colors come
+      from archived HTML. Related sites are linked domains. A missing link
+      doesn't prove a page was deleted.
+    </p>
+  </dialog>
+  <script src="scene.js"></script>
+  <script src="app.js"></script>
+</html>

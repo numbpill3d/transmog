@@ -1,0 +1,335 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #191728;
+  --purple: #7041df;
+  --paper: #fffdf6;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    16px Arial,
+    sans-serif;
+}
+nav,
+.wrap {
+  width: min(1140px, 88%);
+  margin: auto;
+}
+nav,
+.logo,
+form,
+h2,
+.row,
+button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+header,
+#hero {
+  border-bottom: 2px solid;
+}
+nav,
+.row {
+  justify-content: space-between;
+}
+nav {
+  height: 78px;
+}
+a,
+button {
+  color: inherit;
+}
+.logo {
+  font-weight: 1000;
+  font-size: 31px;
+  letter-spacing: -2px;
+  text-decoration: none;
+  gap: 4px;
+}
+button,
+input {
+  border: none;
+  background: none;
+  font: inherit;
+}
+button {
+  font-weight: bold;
+  cursor: pointer;
+  padding: 0;
+}
+button:hover,
+a:hover,
+i,
+em {
+  color: var(--purple);
+}
+b {
+  border: 2px solid;
+  border-radius: 50%;
+  width: 21px;
+  font-size: 15px;
+}
+#hero {
+  position: relative;
+  background: #dfdcff;
+  isolation: isolate;
+  padding: 74px 0 104px;
+}
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  z-index: -1;
+}
+h1 {
+  font-size: clamp(52px, 5.6vw, 84px);
+  letter-spacing: -0.069em;
+  line-height: 1.01;
+  margin: 0;
+  font-weight: 900;
+}
+em,
+i {
+  font-style: normal;
+}
+p {
+  line-height: 1.55;
+}
+#hero p {
+  font-size: 20px;
+  max-width: min(460px, 50%);
+  margin: 23px 0 30px;
+}
+form,
+.card,
+dialog,
+.panel {
+  border: 2px solid;
+  border-radius: 12px;
+  background: white;
+  box-shadow: 4px 4px var(--ink);
+}
+form {
+  width: min(585px, 55%);
+  padding: 7px 7px 7px 19px;
+}
+input {
+  min-width: 0;
+  flex: 1;
+  outline: none;
+  font-size: 17px;
+}
+form:focus-within {
+  outline: 3px solid #997bf5;
+}
+form button,
+.active {
+  background: var(--purple);
+  color: white;
+  border: 2px solid var(--ink);
+  border-radius: 7px;
+  padding: 0 21px;
+  height: 49px;
+}
+form button:hover,
+.active:hover {
+  background: #5423bc;
+  color: white;
+}
+span {
+  font-size: 24px;
+}
+h2 {
+  font-size: 32px;
+  letter-spacing: -1.3px;
+  margin: 0 0 26px;
+}
+#featured,
+#results:not(:empty) {
+  padding-top: 48px;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 26px;
+}
+.card {
+  overflow: hidden;
+  display: block;
+  text-align: left;
+  transition: transform 0.15s;
+  border-color: var(--ink);
+}
+.card:hover {
+  transform: translateY(-4px);
+}
+.card > div:first-child {
+  background: #c5afff;
+  padding: 23px 22px 0;
+  border-bottom: 2px solid var(--ink);
+}
+.card:nth-child(2) > div:first-child {
+  background: #ffca99;
+}
+.card:last-child > div:first-child {
+  background: #b1e9ca;
+}
+.window {
+  border: 2px solid var(--ink);
+  border-bottom: none;
+  border-radius: 7px 7px 0 0;
+  overflow: hidden;
+  background: white;
+}
+.window:before {
+  display: block;
+  content: "● ● ●";
+  font-size: 9px;
+  color: var(--ink);
+  background: #f4f1ea;
+  border-bottom: 1.5px solid;
+  padding: 4px 7px;
+}
+.window img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.9;
+  object-fit: cover;
+  object-position: top;
+}
+.card .row {
+  padding: 18px;
+  font-size: 21px;
+}
+small,
+footer {
+  font: 14px monospace;
+  color: #575365;
+}
+small {
+  display: block;
+  margin-top: 6px;
+}
+footer {
+  padding: 48px 0;
+}
+dialog {
+  max-width: min(480px, 92%);
+  padding: 28px;
+}
+dialog::backdrop {
+  background: #16102880;
+}
+#close {
+  float: right;
+  font-size: 26px;
+}
+.years {
+  display: flex;
+  gap: 8px;
+  overflow: auto;
+  padding: 5px 0 14px;
+}
+.years button {
+  border: 2px solid var(--ink);
+  border-radius: 7px;
+  padding: 10px;
+  height: 40px;
+}
+.panel {
+  display: grid;
+  grid-template-columns: 55% 45%;
+  overflow: hidden;
+}
+article,
+aside {
+  padding: 22px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+article {
+  background: #e5dfff;
+}
+article img {
+  width: 100%;
+  margin-top: 18px;
+  display: block;
+}
+h3 {
+  margin: 23px 0 8px;
+}
+aside p {
+  margin: 5px 0;
+}
+aside div {
+  max-height: 185px;
+  overflow: auto;
+  line-height: 1.6;
+}
+aside button {
+  display: inline;
+  margin-right: 12px;
+  text-decoration: underline;
+}
+u {
+  display: inline-block;
+  width: 26px;
+  height: 26px;
+  border: 1px solid;
+  margin: 4px 3px 0 0;
+}
+@media (max-width: 800px) {
+  nav {
+    height: 65px;
+  }
+  .logo {
+    font-size: 24px;
+  }
+  nav button {
+    font-size: 13px;
+    gap: 5px;
+  }
+  #hero {
+    padding: 42px 0 260px;
+  }
+  canvas {
+    top: auto;
+    height: 255px;
+  }
+  #hero p {
+    max-width: 100%;
+    font-size: 17px;
+    margin: 16px 0 20px;
+  }
+  h1 {
+    font-size: clamp(39px, 10vw, 62px);
+  }
+  form {
+    width: 100%;
+    gap: 6px;
+    padding: 5px 5px 5px 10px;
+  }
+  form button {
+    padding: 0 10px;
+    height: 42px;
+    font-size: 14px;
+    gap: 6px;
+  }
+  input {
+    font-size: 16px;
+  }
+  .cards,
+  .panel {
+    grid-template-columns: 100%;
+  }
+  h2 {
+    font-size: 26px;
+  }
+}

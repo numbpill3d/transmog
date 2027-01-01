@@ -84,94 +84,177 @@ async function explore(site, saved) {
     $(".years").append(btn);
     return btn;
   });
+  const toolbar = document.createElement("div");
+  toolbar.className = "toolbar";
+  toolbar.innerHTML =
+    "<label>Compare with <select></select></label><button>Download JSON ↓</button>";
+  $("#view").before(toolbar);
+  const baseline = toolbar.querySelector("select");
+  const download = toolbar.querySelector("button");
+  let current;
+  const cache = new Map();
   function details(i) {
     if (i < 0) return null;
-    const [stamp, base] = rows[i];
-    return (
-      saved?.[i][1] ||
-      json("/inspect?" + new URLSearchParams({ stamp, base })).catch(() => null)
-    );
+    if (saved) return saved[i][1];
+    if (!cache.has(i)) {
+      const [stamp, base] = rows[i];
+      cache.set(
+        i,
+        json("/inspect?" + new URLSearchParams({ stamp, base })).catch(() => {
+          cache.delete(i);
+          return null;
+        }),
+      );
+    }
+    return cache.get(i);
   }
-  async function show(i) {
-    const serial = ++selection;
-    const [stamp, base] = rows[i];
-    const archive = "https://arquivo.pt/";
-    const shot = saved
-      ? stamp + ".webp"
-      : archive +
-        "screenshot?url=" +
-        encodeURIComponent(archive + "noFrame/replay/" + stamp + "/" + base);
-    const date = stamp.slice(0, 8).replace(/(....)(..)(..)/, "$1-$2-$3");
-    $("#view").innerHTML =
-      `<div class=panel><article><div class=row>${date} <a target="_blank" rel="noopener" href="${archive}wayback/${stamp}/${base}">Open archive →</a></div><a target="_blank" rel="noopener" href="${shot}"><img alt="Loading screenshot…"></a></article><aside>Reading archived HTML…</aside></div>`;
-    const img = $("article img");
+
+  function capture(index) {
+    const [stamp, base] = rows[index];
+    const root = "https://arquivo.pt/";
+    const url = root + "wayback/" + stamp + "/" + base;
+    const screenshot =
+      root +
+      "screenshot?url=" +
+      encodeURIComponent(root + "noFrame/replay/" + stamp + "/" + base);
+    return { stamp, base, url, screenshot };
+  }
+
+  function preview(item) {
+    const article = document.createElement("article");
+    const date = item.stamp.slice(0, 8).replace(/(....)(..)(..)/, "$1-$2-$3");
+    article.innerHTML =
+      '<div class="row"><strong></strong><a target="_blank" rel="noopener">Open archive →</a></div><a target="_blank" rel="noopener" class="shot"><img alt="Loading screenshot…"></a>';
+    article.querySelector("strong").textContent = date;
+    article.querySelector("a").href = item.url;
+    const img = article.querySelector("img");
     img.onerror = () =>
-      img.replaceWith("Screenshot unavailable. Try the archive link.");
+      img.parentElement.replaceWith(
+        "Screenshot unavailable. Try the archive link.",
+      );
     img.onload = () => (img.alt = site + " on " + date);
-    img.src = shot;
-    const [page, prev] = await Promise.all([details(i), details(i - 1)]);
+    img.src = saved ? item.stamp + ".webp" : item.screenshot;
+    img.parentElement.href = img.src;
+    return article;
+  }
+
+  baseline.onchange = () => show(current, Number(baseline.value));
+  async function show(i, before = i - 1) {
+    const serial = ++selection;
+    current = i;
+    baseline.replaceChildren(new Option("Single capture", "-1"));
+    for (let j = i - 1; j >= 0; j--)
+      baseline.add(new Option(rows[j][0].slice(0, 4), j));
+    baseline.value = before;
+    baseline.disabled = i === 0;
+    download.disabled = true;
+    const earlier = before < 0 ? null : capture(before);
+    const later = capture(i);
+    $("#view").innerHTML =
+      '<div class="panel"></div><aside>Reading archived HTML…</aside>';
+    if (earlier) $(".panel").append(preview(earlier));
+    $(".panel").append(preview(later));
+    const [page, prev] = await Promise.all([details(i), details(before)]);
     if (serial !== selection || id !== request) return;
+
+    const diff = (a, b) => a.filter((value) => !b.includes(value));
+    const changes = {};
+    if (page && prev) {
+      for (const key of ["tech", "pages", "related", "colors"]) {
+        changes[key] = {
+          added: diff(page[key], prev[key]),
+          missing: diff(prev[key], page[key]),
+        };
+      }
+    }
+    download.disabled = false;
+    download.onclick = () => {
+      const report = {
+        domain: site,
+        source: "Arquivo.pt",
+        saved: Boolean(saved),
+        timeline: rows.map((_, index) => capture(index)),
+        earlier: earlier && { ...earlier, analysis: prev },
+        later: { ...later, analysis: page },
+        changes,
+      };
+      const link = document.createElement("a");
+      link.download = site + "-" + later.stamp + ".json";
+      link.href = URL.createObjectURL(
+        new Blob([JSON.stringify(report, null, 2)], {
+          type: "application/json",
+        }),
+      );
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    };
     const info = $("aside");
     if (!page) {
       info.textContent = "Archived HTML unavailable for this date.";
       return;
     }
     info.replaceChildren();
-    function add(tag, text) {
-      const el = document.createElement(tag);
-      el.textContent = text;
-      info.append(el);
-      return el;
+    function section(title) {
+      const block = document.createElement("section");
+      info.append(block);
+      function add(tag, text) {
+        const el = document.createElement(tag);
+        el.textContent = text;
+        block.append(el);
+        return el;
+      }
+      add("h3", title);
+      return add;
     }
-    add(
-      "small",
-      prev
-        ? "Compared with " + rows[i - 1][0].slice(0, 4)
-        : i
-          ? "Previous HTML unavailable"
-          : "First sampled capture",
-    );
-    add("h3", "Branding");
-    add("p", page.title || "No page title");
-    if (prev && prev.title !== page.title)
-      add("small", "Previously " + prev.title);
-    for (const color of page.colors) {
-      const chip = add("u", "");
-      chip.style.backgroundColor = color;
-      chip.title = color;
+
+    let add = section("Branding");
+    for (const [item, result] of [
+      [earlier, prev],
+      [later, page],
+    ]) {
+      if (!result) continue;
+      add("small", item.stamp.slice(0, 4));
+      add("p", result.title || "No page title");
+      for (const color of result.colors) {
+        const chip = add("u", "");
+        chip.style.backgroundColor = color;
+        chip.title = color;
+      }
     }
-    add("h3", "Technology clues");
+    add = section("Technology clues");
     add("p", page.tech.join(" · ") || "None detected");
     if (prev) {
-      const diff = (a, b) => a.filter((v) => !b.includes(v));
-      for (const [label, items] of [
-        ["New", diff(page.tech, prev.tech)],
-        ["No longer detected", diff(prev.tech, page.tech)],
-      ])
-        if (items.length) add("small", label + " · " + items.join(", "));
-      const lost = diff(prev.pages, page.pages);
-      add("h3", "Lost pages · " + lost.length);
-      add("small", "Links missing from this homepage. Deletion unconfirmed.");
-      const list = add("div", "");
-      for (const path of lost) {
-        const a = document.createElement("a");
-        a.href =
-          archive +
-          "wayback/" +
-          rows[i - 1][0] +
-          "/" +
-          rows[i - 1][1].slice(0, -1) +
-          path;
-        a.textContent = path;
-        a.target = "_blank";
-        a.rel = "noopener";
-        list.append(a, document.createElement("br"));
+      const { added, missing } = changes.tech;
+      if (added.length) add("small", "New · " + added.join(", "));
+      if (missing.length)
+        add("small", "No longer detected · " + missing.join(", "));
+      if (!added.length && !missing.length) add("small", "No changes detected");
+    } else if (earlier) add("small", "Earlier HTML unavailable");
+
+    if (prev) {
+      for (const [label, paths, source] of [
+        ["Lost pages", changes.pages.missing, earlier],
+        ["New links", changes.pages.added, later],
+      ]) {
+        add = section(label + " · " + paths.length);
+        add(
+          "small",
+          source === earlier
+            ? "Missing links don’t prove deletion."
+            : "Only in the later homepage sample.",
+        );
+        const list = add("div", "");
+        for (const path of paths) {
+          const a = document.createElement("a");
+          a.href = source.url.slice(0, -1) + path;
+          a.textContent = path;
+          a.target = "_blank";
+          a.rel = "noopener";
+          list.append(a, document.createElement("br"));
+        }
       }
-    } else {
-      add("h3", "Lost pages");
-      add("small", "Two readable captures needed.");
     }
-    add("h3", "Related sites");
+    add = section("Related sites");
     const links = add(
       "div",
       page.related.length ? "" : "No external domains found",

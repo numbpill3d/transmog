@@ -2,10 +2,17 @@ import json
 import unittest
 from unittest.mock import patch
 
-from server import Page, domain, period, ROOT
+from server import decode_html, Page, domain, period, ROOT
 
 
 class ArchiveTests(unittest.TestCase):
+    def test_legacy_html(self):
+        raw = b'<meta content="text/html; charset=ISO-8859-1"><title>Caf\xe9</title>'
+        self.assertIn("Café", decode_html(raw))
+
+    def test_unknown_encoding(self):
+        self.assertIn("東京", decode_html('<meta charset="unknown">東京'.encode()))
+
     def test_domain(self):
         self.assertEqual(domain("WWW.Example.com"), "example.com")
         for bad in ("localhost", "127.0.0.1", "a.com/?", "a.com@b.com"):

@@ -7,6 +7,7 @@ from urllib.parse import urlsplit, parse_qs, urljoin
 from urllib.request import build_opener, HTTPRedirectHandler
 import json, re, os
 from pathlib import Path
+from datetime import date
 
 ROOT = Path(__file__).parent / 'public'
 ARCH = 'https://arquivo.pt'
@@ -92,10 +93,27 @@ class Page(HTMLParser):
                     tech=sorted(self.tech), pages=sorted(self.pages)[:500], related=sorted(self.related)[:100])
 
 
+def decode_html(raw):
+    """Honor early meta charset declarations in legacy captures."""
+    charset = re.search(rb"""<meta\s[^>]*?charset\s*=\s*["']?([a-zA-Z0-9._-]+)""",
+                        raw[:4096], re.I)
+    if charset:
+        encoding = charset[1].decode('ascii').lower()
+        if encoding in ('iso-8859-1', 'latin1'):
+            encoding = 'windows-1252'
+        if not re.fullmatch(r"(?:utf-8|utf8|windows-125[0-8]|iso-8859-[0-9]{1,2}|shift_jis|gbk|big5|euc-jp)", encoding):
+            encoding = "utf-8-sig"
+        try:
+            return raw.decode(encoding, errors='replace')
+        except (LookupError, UnicodeError):
+            pass
+    return raw.decode('utf-8-sig', errors='replace')
+
+
 @lru_cache(256)
 def inspect(stamp, base):
     raw = read(f'/noFrame/replay/{stamp}id_/{base}')
-    return Page(base).analyze(raw.decode('utf8','replace'))
+    return Page(base).analyze(decode_html(raw))
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -111,7 +129,7 @@ class Handler(SimpleHTTPRequestHandler):
             if url.path == '/history':
                 site = domain(q['site'][0])
                 rows, errors = [], 0
-                for job in [pool.submit(period,(site,y)) for y in range(1996,2029,3)]:
+                for job in [pool.submit(period,(site,y)) for y in range(1996, date.today().year + 1, 3)]:
                     try:
                         rows.extend(job.result())
                     except Exception:
